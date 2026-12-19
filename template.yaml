@@ -1,0 +1,161 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  StageWise - when a GRAP smog order drops at night, tell each family what
+  changes tomorrow, citing the exact line. The model reads, code decides.
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: apac.amazon.nova-pro-v1:0
+    Description: Bedrock model or inference profile ID. Run scripts/bedrock_check.py to pick one your account can call.
+  BedrockRegion:
+    Type: String
+    Default: ""
+    Description: Region for Bedrock calls. Empty = same region as the stack.
+  UseTextract:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Use Amazon Textract for scanned pages with no text layer.
+
+Conditions:
+  SameRegionBedrock: !Equals [!Ref BedrockRegion, ""]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    CodeUri: backend/src/
+    MemorySize: 512
+    Timeout: 29
+    Tracing: Active
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref Table
+
+Resources:
+  # Raw PDFs in, verified JSON out. Name is fixed to avoid a circular
+  # dependency between the bucket notification and the function's policy.
+  DocsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "${AWS::StackName}-docs-${AWS::AccountId}-${AWS::Region}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      VersioningConfiguration: { Status: Enabled }
+
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+
+  IngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: S3 PDF -> text (pypdf / Textract) -> Bedrock extraction -> code verification -> DynamoDB
+      Handler: handlers.ingest.handler
+      Timeout: 600
+      MemorySize: 1024
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !If [SameRegionBedrock, !Ref "AWS::Region", !Ref BedrockRegion]
+          USE_TEXTRACT: !Ref UseTextract
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Sub "${AWS::StackName}-docs-${AWS::AccountId}-${AWS::Region}"
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Table
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource:
+                - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/*"
+                - !Sub "arn:${AWS::Partition}:bedrock:*:${AWS::AccountId}:inference-profile/*"
+            - Effect: Allow
+              Action: [textract:DetectDocumentText]
+              Resource: "*"
+      Events:
+        ScheduleUpload:
+          Type: S3
+          Properties:
+            Bucket: !Ref DocsBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules: [{ Name: prefix, Value: schedule/ }]
+        OrderUpload:
+          Type: S3
+          Properties:
+            Bucket: !Ref DocsBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules: [{ Name: prefix, Value: orders/ }]
+
+  IngestLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${IngestFunction}"
+      RetentionInDays: 14
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Family briefings. Pure code, no model calls.
+      Handler: handlers.api.handler
+      MemorySize: 256
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref Table
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: GET
+
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${ApiFunction}"
+      RetentionInDays: 14
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [GET, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 20
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the web app (written to frontend/config.js by scripts/deploy.sh)
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"
+  DocsBucketName:
+    Description: Upload the GRAP schedule to schedule/ and orders to orders/
+    Value: !Ref DocsBucket
+  TableName:
+    Value: !Ref Table
+  IngestFunctionName:
+    Value: !Ref IngestFunction
