@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stagewise.dev/schemas/rule.schema.json",
+  "title": "GRAP schedule rule",
+  "description": "One action from the GRAP schedule, extracted by the model and checked by code. The model fills everything except rule_id and verification; code adds those.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["stage", "clause", "category", "obligation", "areas", "plain_summary", "source"],
+  "properties": {
+    "rule_id": {
+      "type": "string",
+      "pattern": "^S[1-4]-C[0-9A-Za-z.()-]+$",
+      "description": "Assigned by code: S<stage>-C<clause>."
+    },
+    "stage": { "type": "integer", "minimum": 1, "maximum": 4 },
+    "clause": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12,
+      "description": "Clause number exactly as printed in the schedule, e.g. \"11\" or \"5(a)\"."
+    },
+    "category": {
+      "type": "string",
+      "enum": ["school", "vehicle", "work", "construction", "industry", "public_advisory", "other"]
+    },
+    "obligation": {
+      "type": "string",
+      "enum": ["mandatory", "state_decides", "advisory"],
+      "description": "mandatory = the schedule requires it. state_decides = a state govt / GNCTD / Centre 'may' or 'to take a decision'. advisory = citizens are urged or advised."
+    },
+    "areas": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "Where it applies, as written: e.g. [\"NCR\"], [\"Delhi\", \"Gurugram\"]. Code normalises these."
+    },
+    "school": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["classes", "mode"],
+      "properties": {
+        "classes": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0, "maximum": 12 },
+          "description": "Every class covered, expanded. 'up to Class V' -> [0,1,2,3,4,5] (0 = pre-primary)."
+        },
+        "mode": { "type": "string", "enum": ["hybrid", "online", "closed", "outdoor_activities_stopped"] }
+      }
+    },
+    "vehicle": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["vehicle_types", "restricted"],
+      "properties": {
+        "vehicle_types": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["LMV_4W", "LCV", "MGV", "HGV", "BUS", "TWO_WHEELER", "ANY"] }
+        },
+        "restricted": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fuel", "bs_at_or_below"],
+            "properties": {
+              "fuel": { "type": "string", "enum": ["petrol", "diesel", "cng", "electric", "any"] },
+              "bs_at_or_below": { "type": "string", "enum": ["BS1", "BS2", "BS3", "BS4", "BS6", "ANY"] }
+            }
+          }
+        },
+        "exempt": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Exemptions as written, e.g. 'persons with disabilities'."
+        }
+      }
+    },
+    "work": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["sectors"],
+      "properties": {
+        "sectors": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["public", "municipal", "private", "central_govt"] }
+        },
+        "onsite_cap_pct": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 }
+      }
+    },
+    "plain_summary": {
+      "type": "string",
+      "maxLength": 240,
+      "description": "One plain sentence a parent would understand. No legal jargon."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["page", "line_start", "line_end", "quote"],
+      "properties": {
+        "page": { "type": "integer", "minimum": 1 },
+        "line_start": { "type": "integer", "minimum": 1 },
+        "line_end": { "type": "integer", "minimum": 1 },
+        "quote": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 600,
+          "description": "Copied character-for-character from the numbered text. Code rejects the rule if this is not found."
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "description": "Added by code, never by the model.",
+      "properties": {
+        "status": { "type": "string", "enum": ["verified", "verified_relocated", "unverified"] },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

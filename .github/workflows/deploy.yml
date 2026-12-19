@@ -1,0 +1,71 @@
+name: Deploy to AWS
+
+# Manual only. Uses GitHub OIDC: no AWS keys are stored in GitHub.
+# One-time setup: docs/AWS_SETUP.md, section "Deploy from GitHub".
+on:
+  workflow_dispatch:
+    inputs:
+      frontend_only:
+        description: "Only republish the web app"
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write   # lets the workflow ask AWS for short-lived credentials
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install
+        run: pip install -r requirements-dev.txt
+
+      - name: Tests must pass before deploying
+        run: pytest -q
+
+      - name: Deploy backend (SAM)
+        if: ${{ !inputs.frontend_only }}
+        run: python scripts/aws_setup.py deploy --region "$AWS_REGION" --model "${{ vars.BEDROCK_MODEL_ID }}"
+
+      - name: Point the web app at the existing API
+        if: ${{ inputs.frontend_only }}
+        run: |
+          API=$(aws cloudformation describe-stacks --stack-name stagewise \
+                --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text)
+          printf 'window.STAGEWISE_API = "%s";\n' "$API" > frontend/config.js
+          printf '{"region": "%s", "stack": "stagewise", "api": "%s"}' "$AWS_REGION" "$API" > .stagewise.json
+
+      - name: Publish web app (Amplify Hosting)
+        run: python scripts/aws_setup.py frontend --region "$AWS_REGION"
+
+      - name: Summary
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json; s = json.load(open(".stagewise.json"))
+          print("### StageWise deployed")
+          print(f"- Web app: {s.get('app_url')}")
+          print(f"- API: {s.get('api')}")
+          EOF

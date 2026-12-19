@@ -1,0 +1,11 @@
+.aws-sam/
+build/
+out/
+.stagewise.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+data/*.pdf
+data/orders/*.pdf
+.stagewise.json

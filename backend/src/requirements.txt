@@ -1,0 +1,3 @@
+pypdf>=4.2,<7
+# 4.17.x has no compiled dependencies, so `sam build` works the same on Mac, Windows and Linux.
+jsonschema==4.17.3

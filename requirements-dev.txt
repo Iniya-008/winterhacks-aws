@@ -1,0 +1,5 @@
+-r backend/src/requirements.txt
+boto3
+pytest
+reportlab  # only to regenerate tests/fixtures/synthetic_schedule.pdf
+moto  # fake AWS for tests

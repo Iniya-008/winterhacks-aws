@@ -1,0 +1,29 @@
+{
+ "order_ref": "No. TEST/GRAP/2026-R",
+ "issued_on": "2026-12-19",
+ "issued_time": "18:00",
+ "effective": "immediate",
+ "effective_from": null,
+ "schedule_reference": null,
+ "actions": [
+  {
+   "type": "relax",
+   "stage": 3,
+   "areas": [
+    "NCR"
+   ],
+   "clauses": [
+    "11"
+   ],
+   "scope": "schools",
+   "replacement": "Schools run in person, with an online option for students who choose it.",
+   "description": "Stage III clause 11 relaxed for schools.",
+   "source": {
+    "page": 1,
+    "line_start": 4,
+    "line_end": 4,
+    "quote": "Clause 11 of GRAP Stage-III is relaxed"
+   }
+  }
+ ]
+}

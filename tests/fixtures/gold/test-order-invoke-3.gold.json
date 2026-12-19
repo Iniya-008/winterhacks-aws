@@ -1,0 +1,11 @@
+{
+ "doc_id": "test-order-invoke-3",
+ "kind": "order",
+ "issued_on": "2026-12-18",
+ "actions": [
+  {
+   "type": "invoke",
+   "stage": 3
+  }
+ ]
+}

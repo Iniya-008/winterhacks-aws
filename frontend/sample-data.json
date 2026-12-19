@@ -1,0 +1,904 @@
+{
+ "sample": true,
+ "families": [
+  {
+   "id": "priya",
+   "name": "Priya's family",
+   "tagline": "Mother of two in Gurugram. Works at a private firm.",
+   "area": "Gurugram",
+   "adults": [
+    {
+     "name": "Priya",
+     "sector": "private"
+    }
+   ],
+   "children": [
+    {
+     "name": "Aarav",
+     "class": 3
+    },
+    {
+     "name": "Diya",
+     "class": 7
+    }
+   ],
+   "vehicles": [
+    {
+     "label": "diesel SUV",
+     "type": "LMV_4W",
+     "fuel": "diesel",
+     "bs": "BS4"
+    }
+   ]
+  },
+  {
+   "id": "verma",
+   "name": "The Vermas",
+   "tagline": "Delhi. One child in Class X, a newer petrol car, a government job.",
+   "area": "Delhi",
+   "adults": [
+    {
+     "name": "Rohit",
+     "sector": "public"
+    }
+   ],
+   "children": [
+    {
+     "name": "Kabir",
+     "class": 10
+    }
+   ],
+   "vehicles": [
+    {
+     "label": "petrol hatchback",
+     "type": "LMV_4W",
+     "fuel": "petrol",
+     "bs": "BS6"
+    }
+   ]
+  },
+  {
+   "id": "khan",
+   "name": "Mr and Mrs Khan",
+   "tagline": "Retired couple in Noida with an older petrol car.",
+   "area": "Gautam Buddh Nagar",
+   "adults": [
+    {
+     "name": "Salim"
+    }
+   ],
+   "children": [],
+   "vehicles": [
+    {
+     "label": "old petrol sedan",
+     "type": "LMV_4W",
+     "fuel": "petrol",
+     "bs": "BS3"
+    }
+   ]
+  }
+ ],
+ "briefings": {
+  "priya": {
+   "family": {
+    "id": "priya",
+    "name": "Priya's family",
+    "tagline": "Mother of two in Gurugram. Works at a private firm."
+   },
+   "area": "Gurugram",
+   "target_date": "2026-12-19",
+   "target_label": "Saturday, 19 Dec",
+   "grap": {
+    "stage": 3,
+    "stage_name": "Stage III (Severe)",
+    "since": {
+     "kind": "order",
+     "doc_id": "sample-order-stage-3",
+     "page": 1,
+     "line_start": 6,
+     "line_end": 7,
+     "quote": "the Sub-Committee hereby invokes Stage-III of the schedule of GRAP in the entire NCR",
+     "issued_on": "2026-12-18",
+     "issued_time": "21:00",
+     "type": "invoke"
+    },
+    "relaxations": [],
+    "history": [
+     {
+      "order_id": "sample-order-stage-3",
+      "issued_on": "2026-12-18",
+      "issued_time": "21:00",
+      "type": "invoke",
+      "stage": 3,
+      "source": {
+       "page": 1,
+       "line_start": 6,
+       "line_end": 7,
+       "quote": "the Sub-Committee hereby invokes Stage-III of the schedule of GRAP in the entire NCR"
+      }
+     }
+    ]
+   },
+   "headline": "2 things change for your family and 1 depends on a decision not made yet.",
+   "sections": [
+    {
+     "topic": "school",
+     "title": "School",
+     "items": [
+      {
+       "subject": "Aarav, Class III",
+       "who": "Aarav",
+       "tag": "Hybrid",
+       "level": "act",
+       "verdict": "REQUIRED",
+       "headline": "Class III must run in hybrid mode (in person and online).",
+       "detail": "GRAP Stage III, clause 11 requires this for Aarav's class. Your school decides the timetable and how the online option works.",
+       "citations": [
+        {
+         "kind": "schedule",
+         "doc_id": "sample-grap-schedule",
+         "rule_id": "S3-C11",
+         "stage": 3,
+         "clause": "11",
+         "page": 2,
+         "line_start": 7,
+         "line_end": 8,
+         "quote": "shall conduct classes in schools for children up to Class V in a hybrid mode.",
+         "status": "verified"
+        }
+       ],
+       "couldnt_verify": [
+        "Your school's own notice: GRAP sets the rule, the school sets the timetable.",
+        "Whether in-person attendance is optional for your child; that is up to the school."
+       ]
+      },
+      {
+       "subject": "Diya, Class VII",
+       "who": "Diya",
+       "tag": "As usual",
+       "level": "clear",
+       "verdict": "NO_CHANGE",
+       "headline": "No GRAP change for Class VII.",
+       "detail": "Rules in force up to Stage III don't cover this class. School runs as usual unless the school says otherwise.",
+       "citations": [],
+       "couldnt_verify": [
+        "A school can still choose to go online on its own."
+       ]
+      }
+     ]
+    },
+    {
+     "topic": "car",
+     "title": "Car",
+     "items": [
+      {
+       "subject": "Your diesel SUV (BS-IV diesel)",
+       "who": "Diesel SUV",
+       "tag": "Don't drive",
+       "level": "act",
+       "verdict": "RESTRICTED",
+       "headline": "Don't drive the diesel SUV.",
+       "detail": "BS-IV diesel cars are restricted under GRAP Stage III, clause 5. Plan a cab, metro or carpool, or use another car that isn't restricted.",
+       "citations": [
+        {
+         "kind": "schedule",
+         "doc_id": "sample-grap-schedule",
+         "rule_id": "S3-C5",
+         "stage": 3,
+         "clause": "5",
+         "page": 2,
+         "line_start": 4,
+         "line_end": 5,
+         "quote": "Restriction on plying of BS-III petrol and BS-IV diesel four wheeler light motor vehicles in Delhi, Gurugram",
+         "status": "verified"
+        }
+       ],
+       "couldnt_verify": [
+        "Your car's emission norm (BS-IV diesel) comes from your profile. Check your RC if unsure.",
+        "Fines and checkpoint timings are set by traffic police, not by this order."
+       ]
+      }
+     ]
+    },
+    {
+     "topic": "work",
+     "title": "Work",
+     "items": [
+      {
+       "subject": "Priya, private sector job",
+       "who": "Priya",
+       "tag": "Maybe WFH",
+       "level": "watch",
+       "verdict": "STATE_DECIDES",
+       "headline": "Work from home is possible, not confirmed.",
+       "detail": "GRAP Stage III, clause 12 lets the Haryana Government decide on 50% in the office and the rest working from home. Until they announce it, plan to go in as usual.",
+       "citations": [
+        {
+         "kind": "schedule",
+         "doc_id": "sample-grap-schedule",
+         "rule_id": "S3-C12",
+         "stage": 3,
+         "clause": "12",
+         "page": 2,
+         "line_start": 9,
+         "line_end": 11,
+         "quote": "NCR State Governments / GNCTD to take a decision on allowing public, municipal and private offices to work on 50% strength",
+         "status": "verified"
+        }
+       ],
+       "couldnt_verify": [
+        "Whether the Haryana Government has issued its own order. StageWise reads CAQM orders, not state notices.",
+        "Your employer can still choose work from home on its own."
+       ]
+      }
+     ]
+    }
+   ],
+   "also_in_force": [
+    {
+     "rule_id": "S1-C1",
+     "summary": "Agencies should push people towards buses and the metro.",
+     "citation": {
+      "kind": "schedule",
+      "doc_id": "sample-grap-schedule",
+      "rule_id": "S1-C1",
+      "stage": 1,
+      "clause": "1",
+      "page": 1,
+      "line_start": 4,
+      "line_end": 4,
+      "quote": "Use of public transport to be encouraged by all agencies in the entire NCR.",
+      "status": "verified"
+     }
+    },
+    {
+     "rule_id": "S1-C2",
+     "summary": "Don't burn waste in the open.",
+     "citation": {
+      "kind": "schedule",
+      "doc_id": "sample-grap-schedule",
+      "rule_id": "S1-C2",
+      "stage": 1,
+      "clause": "2",
+      "page": 1,
+      "line_start": 5,
+      "line_end": 5,
+      "quote": "Citizens are advised to avoid open burning of waste.",
+      "status": "verified"
+     }
+    }
+   ],
+   "ruleset": {
+    "doc_id": "sample-grap-schedule",
+    "rules_total": 11,
+    "rules_used": 10
+   },
+   "principle": "The model reads. Code decides."
+  },
+  "verma": {
+   "family": {
+    "id": "verma",
+    "name": "The Vermas",
+    "tagline": "Delhi. One child in Class X, a newer petrol car, a government job."
+   },
+   "area": "Delhi",
+   "target_date": "2026-12-19",
+   "target_label": "Saturday, 19 Dec",
+   "grap": {
+    "stage": 3,
+    "stage_name": "Stage III (Severe)",
+    "since": {
+     "kind": "order",
+     "doc_id": "sample-order-stage-3",
+     "page": 1,
+     "line_start": 6,
+     "line_end": 7,
+     "quote": "the Sub-Committee hereby invokes Stage-III of the schedule of GRAP in the entire NCR",
+     "issued_on": "2026-12-18",
+     "issued_time": "21:00",
+     "type": "invoke"
+    },
+    "relaxations": [],
+    "history": [
+     {
+      "order_id": "sample-order-stage-3",
+      "issued_on": "2026-12-18",
+      "issued_time": "21:00",
+      "type": "invoke",
+      "stage": 3,
+      "source": {
+       "page": 1,
+       "line_start": 6,
+       "line_end": 7,
+       "quote": "the Sub-Committee hereby invokes Stage-III of the schedule of GRAP in the entire NCR"
+      }
+     }
+    ]
+   },
+   "headline": "1 depends on a decision not made yet.",
+   "sections": [
+    {
+     "topic": "school",
+     "title": "School",
+     "items": [
+      {
+       "subject": "Kabir, Class X",
+       "who": "Kabir",
+       "tag": "As usual",
+       "level": "clear",
+       "verdict": "NO_CHANGE",
+       "headline": "No GRAP change for Class X.",
+       "detail": "Rules in force up to Stage III don't cover this class. School runs as usual unless the school says otherwise.",
+       "citations": [],
+       "couldnt_verify": [
+        "A school can still choose to go online on its own."
+       ]
+      }
+     ]
+    },
+    {
+     "topic": "car",
+     "title": "Car",
+     "items": [
+      {
+       "subject": "Your petrol hatchback (BS-VI petrol)",
+       "who": "Petrol hatchback",
+       "tag": "OK to drive",
+       "level": "clear",
+       "verdict": "NO_CHANGE",
+       "headline": "The petrol hatchback is fine to drive.",
+       "detail": "No GRAP rule up to Stage III restricts BS-VI petrol cars.",
+       "citations": [],
+       "couldnt_verify": [
+        "Your car's emission norm (BS-VI petrol) comes from your profile. Check your RC if unsure."
+       ]
+      }
+     ]
+    },
+    {
+     "topic": "work",
+     "title": "Work",
+     "items": [
+      {
+       "subject": "Rohit, public sector job",
+       "who": "Rohit",
+       "tag": "Maybe WFH",
+       "level": "watch",
+       "verdict": "STATE_DECIDES",
+       "headline": "Work from home is possible, not confirmed.",
+       "detail": "GRAP Stage III, clause 12 lets the Delhi Government (GNCTD) decide on 50% in the office and the rest working from home. Until they announce it, plan to go in as usual.",
+       "citations": [
+        {
+         "kind": "schedule",
+         "doc_id": "sample-grap-schedule",
+         "rule_id": "S3-C12",
+         "stage": 3,
+         "clause": "12",
+         "page": 2,
+         "line_start": 9,
+         "line_end": 11,
+         "quote": "NCR State Governments / GNCTD to take a decision on allowing public, municipal and private offices to work on 50% strength",
+         "status": "verified"
+        }
+       ],
+       "couldnt_verify": [
+        "Whether the Delhi Government (GNCTD) has issued its own order. StageWise reads CAQM orders, not state notices.",
+        "Your employer can still choose work from home on its own."
+       ]
+      }
+     ]
+    }
+   ],
+   "also_in_force": [
+    {
+     "rule_id": "S1-C1",
+     "summary": "Agencies should push people towards buses and the metro.",
+     "citation": {
+      "kind": "schedule",
+      "doc_id": "sample-grap-schedule",
+      "rule_id": "S1-C1",
+      "stage": 1,
+      "clause": "1",
+      "page": 1,
+      "line_start": 4,
+      "line_end": 4,
+      "quote": "Use of public transport to be encouraged by all agencies in the entire NCR.",
+      "status": "verified"
+     }
+    },
+    {
+     "rule_id": "S1-C2",
+     "summary": "Don't burn waste in the open.",
+     "citation": {
+      "kind": "schedule",
+      "doc_id": "sample-grap-schedule",
+      "rule_id": "S1-C2",
+      "stage": 1,
+      "clause": "2",
+      "page": 1,
+      "line_start": 5,
+      "line_end": 5,
+      "quote": "Citizens are advised to avoid open burning of waste.",
+      "status": "verified"
+     }
+    }
+   ],
+   "ruleset": {
+    "doc_id": "sample-grap-schedule",
+    "rules_total": 11,
+    "rules_used": 10
+   },
+   "principle": "The model reads. Code decides."
+  },
+  "khan": {
+   "family": {
+    "id": "khan",
+    "name": "Mr and Mrs Khan",
+    "tagline": "Retired couple in Noida with an older petrol car."
+   },
+   "area": "Noida (Gautam Buddh Nagar)",
+   "target_date": "2026-12-19",
+   "target_label": "Saturday, 19 Dec",
+   "grap": {
+    "stage": 3,
+    "stage_name": "Stage III (Severe)",
+    "since": {
+     "kind": "order",
+     "doc_id": "sample-order-stage-3",
+     "page": 1,
+     "line_start": 6,
+     "line_end": 7,
+     "quote": "the Sub-Committee hereby invokes Stage-III of the schedule of GRAP in the entire NCR",
+     "issued_on": "2026-12-18",
+     "issued_time": "21:00",
+     "type": "invoke"
+    },
+    "relaxations": [],
+    "history": [
+     {
+      "order_id": "sample-order-stage-3",
+      "issued_on": "2026-12-18",
+      "issued_time": "21:00",
+      "type": "invoke",
+      "stage": 3,
+      "source": {
+       "page": 1,
+       "line_start": 6,
+       "line_end": 7,
+       "quote": "the Sub-Committee hereby invokes Stage-III of the schedule of GRAP in the entire NCR"
+      }
+     }
+    ]
+   },
+   "headline": "1 thing changes for your family.",
+   "sections": [
+    {
+     "topic": "car",
+     "title": "Car",
+     "items": [
+      {
+       "subject": "Your old petrol sedan (BS-III petrol)",
+       "who": "Old petrol sedan",
+       "tag": "Don't drive",
+       "level": "act",
+       "verdict": "RESTRICTED",
+       "headline": "Don't drive the old petrol sedan.",
+       "detail": "BS-III petrol cars are restricted under GRAP Stage III, clause 5. Plan a cab, metro or carpool, or use another car that isn't restricted.",
+       "citations": [
+        {
+         "kind": "schedule",
+         "doc_id": "sample-grap-schedule",
+         "rule_id": "S3-C5",
+         "stage": 3,
+         "clause": "5",
+         "page": 2,
+         "line_start": 4,
+         "line_end": 5,
+         "quote": "Restriction on plying of BS-III petrol and BS-IV diesel four wheeler light motor vehicles in Delhi, Gurugram",
+         "status": "verified"
+        }
+       ],
+       "couldnt_verify": [
+        "Your car's emission norm (BS-III petrol) comes from your profile. Check your RC if unsure.",
+        "Fines and checkpoint timings are set by traffic police, not by this order."
+       ]
+      }
+     ]
+    }
+   ],
+   "also_in_force": [
+    {
+     "rule_id": "S1-C1",
+     "summary": "Agencies should push people towards buses and the metro.",
+     "citation": {
+      "kind": "schedule",
+      "doc_id": "sample-grap-schedule",
+      "rule_id": "S1-C1",
+      "stage": 1,
+      "clause": "1",
+      "page": 1,
+      "line_start": 4,
+      "line_end": 4,
+      "quote": "Use of public transport to be encouraged by all agencies in the entire NCR.",
+      "status": "verified"
+     }
+    },
+    {
+     "rule_id": "S1-C2",
+     "summary": "Don't burn waste in the open.",
+     "citation": {
+      "kind": "schedule",
+      "doc_id": "sample-grap-schedule",
+      "rule_id": "S1-C2",
+      "stage": 1,
+      "clause": "2",
+      "page": 1,
+      "line_start": 5,
+      "line_end": 5,
+      "quote": "Citizens are advised to avoid open burning of waste.",
+      "status": "verified"
+     }
+    }
+   ],
+   "ruleset": {
+    "doc_id": "sample-grap-schedule",
+    "rules_total": 11,
+    "rules_used": 10
+   },
+   "principle": "The model reads. Code decides."
+  }
+ },
+ "rules": {
+  "doc_id": "sample-grap-schedule",
+  "model_id": "sample (no model call)",
+  "report": {
+   "raw_rules_from_model": 11,
+   "rules_after_dedupe": 11,
+   "verification": {
+    "verified": 9,
+    "verified_relocated": 1,
+    "unverified": 1
+   },
+   "citation_valid_rate": 0.909,
+   "by_stage": {
+    "1": 2,
+    "2": 2,
+    "3": 5,
+    "4": 2
+   }
+  },
+  "rules": [
+   {
+    "stage": 1,
+    "clause": "1",
+    "category": "public_advisory",
+    "obligation": "advisory",
+    "areas": [
+     "entire NCR"
+    ],
+    "school": null,
+    "vehicle": null,
+    "work": null,
+    "plain_summary": "Agencies should push people towards buses and the metro.",
+    "source": {
+     "page": 1,
+     "line_start": 4,
+     "line_end": 4,
+     "quote": "Use of public transport to be encouraged by all agencies in the entire NCR."
+    },
+    "rule_id": "S1-C1",
+    "verification": {
+     "status": "verified",
+     "notes": []
+    }
+   },
+   {
+    "stage": 1,
+    "clause": "2",
+    "category": "public_advisory",
+    "obligation": "advisory",
+    "areas": [
+     "NCR"
+    ],
+    "school": null,
+    "vehicle": null,
+    "work": null,
+    "plain_summary": "Don't burn waste in the open.",
+    "source": {
+     "page": 1,
+     "line_start": 5,
+     "line_end": 5,
+     "quote": "Citizens are advised to avoid open burning of waste."
+    },
+    "rule_id": "S1-C2",
+    "verification": {
+     "status": "verified",
+     "notes": []
+    }
+   },
+   {
+    "stage": 2,
+    "clause": "1",
+    "category": "other",
+    "obligation": "mandatory",
+    "areas": [
+     "entire NCR"
+    ],
+    "school": null,
+    "vehicle": null,
+    "work": null,
+    "plain_summary": "Roads get swept by machine more often.",
+    "source": {
+     "page": 1,
+     "line_start": 7,
+     "line_end": 7,
+     "quote": "Intensify mechanised road sweeping on identified roads in the entire NCR."
+    },
+    "rule_id": "S2-C1",
+    "verification": {
+     "status": "verified",
+     "notes": []
+    }
+   },
+   {
+    "stage": 2,
+    "clause": "2",
+    "category": "other",
+    "obligation": "mandatory",
+    "areas": [
+     "entire NCR"
+    ],
+    "school": null,
+    "vehicle": null,
+    "work": null,
+    "plain_summary": "Eateries can't use coal or firewood.",
+    "source": {
+     "page": 1,
+     "line_start": 8,
+     "line_end": 8,
+     "quote": "Stop use of coal and firewood in eateries in the entire NCR."
+    },
+    "rule_id": "S2-C2",
+    "verification": {
+     "status": "verified_relocated",
+     "notes": [
+      "The model cited page 1, line 2; code found the quote elsewhere and corrected it"
+     ]
+    }
+   },
+   {
+    "stage": 3,
+    "clause": "4",
+    "category": "construction",
+    "obligation": "mandatory",
+    "areas": [
+     "entire NCR"
+    ],
+    "school": null,
+    "vehicle": null,
+    "work": null,
+    "plain_summary": "Construction and demolition stop, except national projects.",
+    "source": {
+     "page": 2,
+     "line_start": 2,
+     "line_end": 3,
+     "quote": "Ban on construction and demolition activities in the entire NCR, except projects of national importance."
+    },
+    "rule_id": "S3-C4",
+    "verification": {
+     "status": "verified",
+     "notes": []
+    }
+   },
+   {
+    "stage": 3,
+    "clause": "5",
+    "category": "vehicle",
+    "obligation": "mandatory",
+    "areas": [
+     "Delhi",
+     "Gurugram",
+     "Faridabad",
+     "Ghaziabad",
+     "Gautam Buddh Nagar"
+    ],
+    "school": null,
+    "vehicle": {
+     "vehicle_types": [
+      "LMV_4W"
+     ],
+     "restricted": [
+      {
+       "fuel": "petrol",
+       "bs_at_or_below": "BS3"
+      },
+      {
+       "fuel": "diesel",
+       "bs_at_or_below": "BS4"
+      }
+     ],
+     "exempt": [
+      "persons with disabilities"
+     ]
+    },
+    "work": null,
+    "plain_summary": "Older petrol (BS-III) and diesel (BS-IV) cars can't be driven.",
+    "source": {
+     "page": 2,
+     "line_start": 4,
+     "line_end": 5,
+     "quote": "Restriction on plying of BS-III petrol and BS-IV diesel four wheeler light motor vehicles in Delhi, Gurugram"
+    },
+    "rule_id": "S3-C5",
+    "verification": {
+     "status": "verified",
+     "notes": []
+    }
+   },
+   {
+    "stage": 3,
+    "clause": "11",
+    "category": "school",
+    "obligation": "mandatory",
+    "areas": [
+     "NCR"
+    ],
+    "school": {
+     "classes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "mode": "hybrid"
+    },
+    "vehicle": null,
+    "work": null,
+    "plain_summary": "Classes up to V move to hybrid mode.",
+    "source": {
+     "page": 2,
+     "line_start": 7,
+     "line_end": 8,
+     "quote": "shall conduct classes in schools for children up to Class V in a hybrid mode."
+    },
+    "rule_id": "S3-C11",
+    "verification": {
+     "status": "verified",
+     "notes": []
+    }
+   },
+   {
+    "stage": 3,
+    "clause": "12",
+    "category": "work",
+    "obligation": "state_decides",
+    "areas": [
+     "NCR"
+    ],
+    "school": null,
+    "vehicle": null,
+    "work": {
+     "sectors": [
+      "public",
+      "municipal",
+      "private"
+     ],
+     "onsite_cap_pct": 50
+    },
+    "plain_summary": "Governments may let offices run at half strength with the rest working from home.",
+    "source": {
+     "page": 2,
+     "line_start": 9,
+     "line_end": 11,
+     "quote": "NCR State Governments / GNCTD to take a decision on allowing public, municipal and private offices to work on 50% strength"
+    },
+    "rule_id": "S3-C12",
+    "verification": {
+     "status": "verified",
+     "notes": [
+      "The model said 'required', but the quote leaves it to a government, so code downgraded it to 'not decided yet'"
+     ]
+    }
+   },
+   {
+    "stage": 3,
+    "clause": "99",
+    "category": "vehicle",
+    "obligation": "mandatory",
+    "areas": [
+     "NCR"
+    ],
+    "school": null,
+    "vehicle": {
+     "vehicle_types": [
+      "ANY"
+     ],
+     "restricted": [
+      {
+       "fuel": "any",
+       "bs_at_or_below": "ANY"
+      }
+     ],
+     "exempt": []
+    },
+    "work": null,
+    "plain_summary": "All private vehicles banned.",
+    "source": {
+     "page": 2,
+     "line_start": 6,
+     "line_end": 6,
+     "quote": "All private vehicles are banned in the NCR."
+    },
+    "rule_id": "S3-C99",
+    "verification": {
+     "status": "unverified",
+     "notes": [
+      "Code could not find this quote anywhere in the document"
+     ]
+    }
+   },
+   {
+    "stage": 4,
+    "clause": "5",
+    "category": "school",
+    "obligation": "mandatory",
+    "areas": [
+     "entire NCR"
+    ],
+    "school": {
+     "classes": [
+      6,
+      7,
+      8,
+      9,
+      11
+     ],
+     "mode": "hybrid"
+    },
+    "vehicle": null,
+    "work": null,
+    "plain_summary": "Classes VI to IX and XI move to hybrid mode.",
+    "source": {
+     "page": 3,
+     "line_start": 2,
+     "line_end": 3,
+     "quote": "shall conduct classes for Classes VI to IX and Class XI in a hybrid mode"
+    },
+    "rule_id": "S4-C5",
+    "verification": {
+     "status": "verified",
+     "notes": []
+    }
+   },
+   {
+    "stage": 4,
+    "clause": "9",
+    "category": "public_advisory",
+    "obligation": "advisory",
+    "areas": [
+     "NCR"
+    ],
+    "school": null,
+    "vehicle": null,
+    "work": null,
+    "plain_summary": "Wear a mask outdoors and skip outdoor exercise.",
+    "source": {
+     "page": 3,
+     "line_start": 4,
+     "line_end": 5,
+     "quote": "Citizens are advised to wear masks outdoors and avoid outdoor physical activity."
+    },
+    "rule_id": "S4-C9",
+    "verification": {
+     "status": "verified",
+     "notes": []
+    }
+   }
+  ]
+ },
+ "state": {
+  "accuracy": null
+ }
+}

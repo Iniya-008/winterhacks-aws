@@ -1,0 +1,46 @@
+[
+  {
+    "id": "priya",
+    "name": "Priya's family",
+    "tagline": "Mother of two in Gurugram. Works at a private firm.",
+    "area": "Gurugram",
+    "adults": [
+      { "name": "Priya", "sector": "private" }
+    ],
+    "children": [
+      { "name": "Aarav", "class": 3 },
+      { "name": "Diya", "class": 7 }
+    ],
+    "vehicles": [
+      { "label": "diesel SUV", "type": "LMV_4W", "fuel": "diesel", "bs": "BS4" }
+    ]
+  },
+  {
+    "id": "verma",
+    "name": "The Vermas",
+    "tagline": "Delhi. One child in Class X, a newer petrol car, a government job.",
+    "area": "Delhi",
+    "adults": [
+      { "name": "Rohit", "sector": "public" }
+    ],
+    "children": [
+      { "name": "Kabir", "class": 10 }
+    ],
+    "vehicles": [
+      { "label": "petrol hatchback", "type": "LMV_4W", "fuel": "petrol", "bs": "BS6" }
+    ]
+  },
+  {
+    "id": "khan",
+    "name": "Mr and Mrs Khan",
+    "tagline": "Retired couple in Noida with an older petrol car.",
+    "area": "Gautam Buddh Nagar",
+    "adults": [
+      { "name": "Salim" }
+    ],
+    "children": [],
+    "vehicles": [
+      { "label": "old petrol sedan", "type": "LMV_4W", "fuel": "petrol", "bs": "BS3" }
+    ]
+  }
+]

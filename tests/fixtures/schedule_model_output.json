@@ -1,0 +1,271 @@
+{
+ "rules": [
+  {
+   "stage": 1,
+   "clause": "1",
+   "category": "public_advisory",
+   "obligation": "advisory",
+   "areas": [
+    "entire NCR"
+   ],
+   "school": null,
+   "vehicle": null,
+   "work": null,
+   "plain_summary": "Agencies should push people towards buses and the metro.",
+   "source": {
+    "page": 1,
+    "line_start": 4,
+    "line_end": 4,
+    "quote": "Use of public transport to be encouraged by all agencies in the entire NCR."
+   }
+  },
+  {
+   "stage": 1,
+   "clause": "2",
+   "category": "public_advisory",
+   "obligation": "advisory",
+   "areas": [
+    "NCR"
+   ],
+   "school": null,
+   "vehicle": null,
+   "work": null,
+   "plain_summary": "Don't burn waste in the open.",
+   "source": {
+    "page": 1,
+    "line_start": 5,
+    "line_end": 5,
+    "quote": "Citizens are advised to avoid open burning of waste."
+   }
+  },
+  {
+   "stage": 2,
+   "clause": "1",
+   "category": "other",
+   "obligation": "mandatory",
+   "areas": [
+    "entire NCR"
+   ],
+   "school": null,
+   "vehicle": null,
+   "work": null,
+   "plain_summary": "Roads get swept by machine more often.",
+   "source": {
+    "page": 1,
+    "line_start": 7,
+    "line_end": 7,
+    "quote": "Intensify mechanised road sweeping on identified roads in the entire NCR."
+   }
+  },
+  {
+   "stage": 2,
+   "clause": "2",
+   "category": "other",
+   "obligation": "mandatory",
+   "areas": [
+    "entire NCR"
+   ],
+   "school": null,
+   "vehicle": null,
+   "work": null,
+   "plain_summary": "Eateries can't use coal or firewood.",
+   "source": {
+    "page": 1,
+    "line_start": 2,
+    "line_end": 2,
+    "quote": "Stop use of coal and firewood in eateries in the entire NCR."
+   }
+  },
+  {
+   "stage": 3,
+   "clause": "4",
+   "category": "construction",
+   "obligation": "mandatory",
+   "areas": [
+    "entire NCR"
+   ],
+   "school": null,
+   "vehicle": null,
+   "work": null,
+   "plain_summary": "Construction and demolition stop, except national projects.",
+   "source": {
+    "page": 2,
+    "line_start": 2,
+    "line_end": 3,
+    "quote": "Ban on construction and demolition activities in the entire NCR, except projects of national importance."
+   }
+  },
+  {
+   "stage": 3,
+   "clause": "5",
+   "category": "vehicle",
+   "obligation": "mandatory",
+   "areas": [
+    "Delhi",
+    "Gurugram",
+    "Faridabad",
+    "Ghaziabad",
+    "Gautam Buddh Nagar"
+   ],
+   "school": null,
+   "vehicle": {
+    "vehicle_types": [
+     "LMV_4W"
+    ],
+    "restricted": [
+     {
+      "fuel": "petrol",
+      "bs_at_or_below": "BS3"
+     },
+     {
+      "fuel": "diesel",
+      "bs_at_or_below": "BS4"
+     }
+    ],
+    "exempt": [
+     "persons with disabilities"
+    ]
+   },
+   "work": null,
+   "plain_summary": "Older petrol (BS-III) and diesel (BS-IV) cars can't be driven.",
+   "source": {
+    "page": 2,
+    "line_start": 4,
+    "line_end": 5,
+    "quote": "Restriction on plying of BS-III petrol and BS-IV diesel four wheeler light motor vehicles in Delhi, Gurugram"
+   }
+  },
+  {
+   "stage": 3,
+   "clause": "11",
+   "category": "school",
+   "obligation": "mandatory",
+   "areas": [
+    "NCR"
+   ],
+   "school": {
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "mode": "hybrid"
+   },
+   "vehicle": null,
+   "work": null,
+   "plain_summary": "Classes up to V move to hybrid mode.",
+   "source": {
+    "page": 2,
+    "line_start": 7,
+    "line_end": 8,
+    "quote": "shall conduct classes in schools for children up to Class V in a hybrid mode."
+   }
+  },
+  {
+   "stage": 3,
+   "clause": "12",
+   "category": "work",
+   "obligation": "mandatory",
+   "areas": [
+    "NCR"
+   ],
+   "school": null,
+   "vehicle": null,
+   "work": {
+    "sectors": [
+     "public",
+     "municipal",
+     "private"
+    ],
+    "onsite_cap_pct": 50
+   },
+   "plain_summary": "Governments may let offices run at half strength with the rest working from home.",
+   "source": {
+    "page": 2,
+    "line_start": 9,
+    "line_end": 11,
+    "quote": "NCR State Governments / GNCTD to take a decision on allowing public, municipal and private offices to work on 50% strength"
+   }
+  },
+  {
+   "stage": 4,
+   "clause": "5",
+   "category": "school",
+   "obligation": "mandatory",
+   "areas": [
+    "entire NCR"
+   ],
+   "school": {
+    "classes": [
+     6,
+     7,
+     8,
+     9,
+     11
+    ],
+    "mode": "hybrid"
+   },
+   "vehicle": null,
+   "work": null,
+   "plain_summary": "Classes VI to IX and XI move to hybrid mode.",
+   "source": {
+    "page": 3,
+    "line_start": 2,
+    "line_end": 3,
+    "quote": "shall conduct classes for Classes VI to IX and Class XI in a hybrid mode"
+   }
+  },
+  {
+   "stage": 4,
+   "clause": "9",
+   "category": "public_advisory",
+   "obligation": "advisory",
+   "areas": [
+    "NCR"
+   ],
+   "school": null,
+   "vehicle": null,
+   "work": null,
+   "plain_summary": "Wear a mask outdoors and skip outdoor exercise.",
+   "source": {
+    "page": 3,
+    "line_start": 4,
+    "line_end": 5,
+    "quote": "Citizens are advised to wear masks outdoors and avoid outdoor physical activity."
+   }
+  },
+  {
+   "stage": 3,
+   "clause": "99",
+   "category": "vehicle",
+   "obligation": "mandatory",
+   "areas": [
+    "NCR"
+   ],
+   "school": null,
+   "vehicle": {
+    "vehicle_types": [
+     "ANY"
+    ],
+    "restricted": [
+     {
+      "fuel": "any",
+      "bs_at_or_below": "ANY"
+     }
+    ],
+    "exempt": []
+   },
+   "work": null,
+   "plain_summary": "All private vehicles banned.",
+   "source": {
+    "page": 2,
+    "line_start": 6,
+    "line_end": 6,
+    "quote": "All private vehicles are banned in the NCR."
+   }
+  }
+ ]
+}

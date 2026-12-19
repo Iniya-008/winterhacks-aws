@@ -1,0 +1,114 @@
+{
+ "doc_id": "synthetic-schedule",
+ "kind": "schedule",
+ "labelled_by": "test fixture",
+ "rules": [
+  {
+   "stage": 1,
+   "clause": "1",
+   "category": "public_advisory",
+   "obligation": "advisory"
+  },
+  {
+   "stage": 1,
+   "clause": "2",
+   "category": "public_advisory",
+   "obligation": "advisory"
+  },
+  {
+   "stage": 2,
+   "clause": "1",
+   "category": "other",
+   "obligation": "mandatory"
+  },
+  {
+   "stage": 2,
+   "clause": "2",
+   "category": "other",
+   "obligation": "mandatory"
+  },
+  {
+   "stage": 3,
+   "clause": "4",
+   "category": "construction",
+   "obligation": "mandatory"
+  },
+  {
+   "stage": 3,
+   "clause": "5",
+   "category": "vehicle",
+   "obligation": "mandatory",
+   "vehicle": {
+    "restricted": [
+     {
+      "fuel": "petrol",
+      "bs_at_or_below": "BS3"
+     },
+     {
+      "fuel": "diesel",
+      "bs_at_or_below": "BS4"
+     }
+    ]
+   }
+  },
+  {
+   "stage": 3,
+   "clause": "11",
+   "category": "school",
+   "obligation": "mandatory",
+   "school": {
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "mode": "hybrid"
+   }
+  },
+  {
+   "stage": 3,
+   "clause": "12",
+   "category": "work",
+   "obligation": "state_decides",
+   "work": {
+    "sectors": [
+     "public",
+     "municipal",
+     "private"
+    ],
+    "onsite_cap_pct": 50
+   }
+  },
+  {
+   "stage": 4,
+   "clause": "5",
+   "category": "school",
+   "obligation": "mandatory",
+   "school": {
+    "classes": [
+     6,
+     7,
+     8,
+     9,
+     11
+    ],
+    "mode": "hybrid"
+   }
+  },
+  {
+   "stage": 4,
+   "clause": "9",
+   "category": "public_advisory",
+   "obligation": "advisory"
+  },
+  {
+   "stage": 4,
+   "clause": "10",
+   "category": "other",
+   "obligation": "mandatory"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "order_ref": "No. TEST/GRAP/2026",
+ "issued_on": "2026-12-18",
+ "issued_time": "21:00",
+ "effective": "immediate",
+ "effective_from": null,
+ "schedule_reference": null,
+ "actions": [
+  {
+   "type": "invoke",
+   "stage": 3,
+   "areas": [
+    "entire NCR"
+   ],
+   "clauses": [],
+   "scope": null,
+   "replacement": null,
+   "description": "Stage III is invoked across NCR immediately.",
+   "source": {
+    "page": 1,
+    "line_start": 6,
+    "line_end": 7,
+    "quote": "the Sub-Committee hereby invokes Stage-III of the schedule of GRAP in the entire NCR"
+   }
+  }
+ ]
+}
