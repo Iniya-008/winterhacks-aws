@@ -30,7 +30,10 @@ jobs:
         run: cfn-lint template.yaml infra/github-oidc.yaml
 
       - name: Check the web app's JavaScript parses
-        run: node --check frontend/app.js
+        run: node --check frontend/app.js && node --check frontend/ask.js
+
+      - name: JavaScript tests (answers and speech interruption)
+        run: node --test tests/js/ask.test.cjs
 
       - name: Sample data is up to date
         run: |

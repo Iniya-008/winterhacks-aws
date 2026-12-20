@@ -42,7 +42,9 @@
       const s = await loadSample();
       const u = new URL(path, "http://local");
       if (u.pathname === "/families") return s.families;
-      if (u.pathname === "/briefing") return s.briefings[u.searchParams.get("family")];
+      const fam = u.searchParams.get("family");
+      if (u.pathname === "/briefing") return (s.briefings[fam] || {})[u.searchParams.get("date") || s.default_date];
+      if (u.pathname === "/changes") return (s.changes[fam] || {})[u.searchParams.get("to") || s.default_date];
       if (u.pathname === "/rules") return s.rules;
       if (u.pathname === "/state") return s.state;
     }
@@ -177,8 +179,8 @@
     const board = b.sections.map((s, n) => `
       <li style="--i:${n}"><a class="row" href="#item-${esc(s.topic)}-0" data-jump="${esc(s.topic)}">
         <span class="topic-icon">${icon(TOPIC_ICON[s.topic] || "i-doc")}</span>
-        <div><h3>${esc(s.title)}</h3><ul>${s.items.map((it) => `
-          <li><span class="name">${esc(it.who || it.subject)}</span>
+        <div><h3>${esc(s.title)}</h3><ul>${s.items.map((it, i) => `
+          <li data-item="item-${esc(s.topic)}-${i}"><span class="name">${esc(it.who || it.subject)}</span>
               <span class="tag ${esc(it.level)}">${levelIcon(it.level)}${esc(it.tag || LEVEL_TEXT[it.level])}<span class="sr">, ${LEVEL_TEXT[it.level]}</span></span></li>`).join("")}
         </ul></div>
       </a></li>`).join("");
@@ -186,21 +188,22 @@
     return `<div class="answer-card">
       <div class="answer-head">
         <div class="daynav">
-          <button class="iconbtn" type="button" data-day="-1" aria-label="Previous day" ${API ? "" : "disabled"}>${icon("i-left")}</button>
+          <button class="iconbtn" type="button" data-day="-1" aria-label="Previous day" ${canDay(b, -1) ? "" : "disabled"}>${icon("i-left")}</button>
           <div class="day ${state.dir > 0 ? "from-right" : state.dir < 0 ? "from-left" : ""}">
             ${rel ? `<span class="rel">${rel}</span>` : ""}
             <span class="date">${esc(b.target_label)}</span>
             <span class="place">${esc(b.area)}</span>
           </div>
-          <button class="iconbtn" type="button" data-day="1" aria-label="Next day" ${API ? "" : "disabled"}>${icon("i-right")}</button>
+          <button class="iconbtn" type="button" data-day="1" aria-label="Next day" ${canDay(b, 1) ? "" : "disabled"}>${icon("i-right")}</button>
         </div>
         ${meter(g.stage)}
         <p class="headline">${esc(b.headline)}</p>
       </div>
       <ul class="board">${board}</ul>
       <div class="share">
-        <button class="btn primary" type="button" id="share">${icon("i-send")}Share with family</button>
-        <button class="btn" type="button" id="copy" aria-label="Copy the summary">${icon("i-copy")}Copy</button>
+        <button class="btn primary" type="button" id="share">${icon("i-send")}Share</button>
+        <button class="btn" type="button" id="listen" aria-pressed="false">${icon("i-speaker")}<span>Listen</span></button>
+        <button class="btn icon-only" type="button" id="copy" aria-label="Copy the summary">${icon("i-copy")}</button>
       </div>
     </div>
     ${g.since ? `<p class="since">${g.since.type === "revoke" ? `Stage ${ROMAN[g.since.stage]} lifted` : "Put in force"} by the CAQM order of ${esc(orderWhen(g.since))}. <button type="button" id="since-btn" aria-expanded="false" aria-controls="since-slip">See the line</button></p>
@@ -236,8 +239,10 @@
 
   function details(b) {
     return `
-      <h2 class="details-title" style="--i:0">The details, with sources</h2>
-      <p class="details-sub" style="--i:1">Each answer comes with the exact line of the order behind it.</p>
+      ${b.trust ? trustStrip(b.trust) : ""}
+      <section id="changes" class="changes" aria-live="polite" style="--i:0"><div class="skel item-s"></div></section>
+      <h2 class="details-title" style="--i:1">The details, with sources</h2>
+      <p class="details-sub" style="--i:2">Each answer comes with the exact line of the order behind it.</p>
       ${b.sections.map((s, n) => `
         <section class="topic" style="--i:${n + 2}" aria-labelledby="h-${esc(s.topic)}">
           <h3 class="topic-head" id="h-${esc(s.topic)}">${icon(TOPIC_ICON[s.topic] || "i-doc")}${esc(s.title)}</h3>
@@ -308,7 +313,7 @@
     let b;
     try {
       const q = new URLSearchParams({ family: state.family });
-      if (state.date && API) q.set("date", state.date);
+      if (state.date) q.set("date", state.date);
       b = await get(`/briefing?${q}`);
       if (!b) throw new Error("No answer for this family yet.");
     } catch (e) {
@@ -319,12 +324,314 @@
     state.briefing = b;
     if (API && !state.date) state.date = b.target_date;
     document.documentElement.style.setProperty("--stage", b.grap.stage || 0);
-    $("#answer").innerHTML = answerCard(b);
+    speaker.stop();
+    $("#answer").innerHTML = answerCard(b) + askPanel();
     $("#details").innerHTML = details(b);
     replay($("#answer"));
     replay($("#details"));
     state.dir = 0;
     wireBriefing();
+    wireTrust();
+    wireAsk();
+    loadChanges(b);
+  }
+
+
+  // ---------------- consent-first sharing ----------------
+  function openShare() {
+    const dlg = $("#share-dlg");
+    const b = state.briefing;
+    const lines = Ask.shareLines(b);
+    $("#share-list").innerHTML = lines.map((l) => `
+      <label class="share-line"><input type="checkbox" value="${esc(l.id)}" checked><span>${esc(l.text)}</span></label>`).join("");
+    const update = () => {
+      const ids = $$("#share-list input:checked").map((x) => x.value);
+      $("#share-preview").textContent = Ask.buildShare(b, ids, location.href);
+      $("#share-go").textContent = ids.length ? `Share ${ids.length} line${ids.length === 1 ? "" : "s"}` : "Share the header only";
+    };
+    $("#share-list").onchange = update;
+    update();
+    $("#share-go").onclick = async () => {
+      const text = $("#share-preview").textContent;
+      dlg.close();
+      if (navigator.share) {
+        try { await navigator.share({ title: "StageWise", text }); } catch { /* closed */ }
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      }
+    };
+    $("#share-copy").onclick = async () => {
+      try { await navigator.clipboard.writeText($("#share-preview").textContent); toast("Copied. Nothing was sent.", true); dlg.close(); }
+      catch { toast("Couldn't copy. Select the text in the preview instead."); }
+    };
+    $("#share-cancel").onclick = () => dlg.close();
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+
+  // ---------------- guided demo (?demo=1) ----------------
+  const demo = { running: false, token: 0 };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function waitFor(fn, ms = 4000) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) { if (fn()) return true; await sleep(100); }
+    return false;
+  }
+
+  function demoCaption(n, total, text) {
+    const bar = $("#demo-bar");
+    bar.hidden = false;
+    $("#demo-step").textContent = `Step ${n} of ${total}`;
+    $("#demo-text").textContent = text;
+  }
+
+  async function goTo(family, dateIso) {
+    if (family !== state.family) {
+      state.family = family;
+      $$(".fam").forEach((b) => { const on = b.dataset.id === family; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
+    }
+    state.date = dateIso;
+    syncUrl();
+    await renderBriefing();
+    await waitFor(() => $("#changes .changes-title"));
+  }
+
+  async function runDemo() {
+    const my = ++demo.token;
+    demo.running = true;
+    const alive = () => demo.running && demo.token === my;
+    const pause = async (ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (!alive()) throw new Error("stopped"); await sleep(100); } };
+    const dates = state.sample?.dates || [addDays(todayIST(), -1), todayIST(), addDays(todayIST(), 1)];
+    const steps = [
+      ["Priya's family the day before the order: no GRAP stage, nothing changes.", async () => { setView("family"); await goTo("priya", dates[0]); }],
+      ["9 PM: a Stage III order arrives. Three answers change for Priya's family.", async () => { state.dir = 1; await goTo("priya", dates[1]); }],
+      ["Each change names the order that caused it, with the exact lines.", async () => {
+        const b = $(".change .disc.source"); b?.scrollIntoView({ behavior: "smooth", block: "center" }); await pause(700); b?.click(); }],
+      ["Trust Loop: code found 10 quotes, rejected 1 invented rule, and downgraded a 'required' that the text calls 'may'.", async () => {
+        $(".loop .step[data-step='verify']")?.click(); $(".trust")?.scrollIntoView({ behavior: "smooth", block: "start" }); }],
+      ["Listen: the briefing is read aloud, and can be stopped at any moment.", async () => {
+        window.scrollTo({ top: 0, behavior: "smooth" }); await pause(600);
+        if (speaker.available) { listen(); await pause(5000); if (speaker.speaking) speaker.stop(); }
+        else { toast("This browser can't read aloud; the answers are on screen."); } }],
+      ["Ask a question. The answer repeats what code decided, and shows its source.", async () => {
+        const inp = $("#ask-input"); inp?.scrollIntoView({ behavior: "smooth", block: "center" }); await pause(600);
+        inp.value = "Can I drive?"; runAsk("Can I drive?"); await pause(2500); $("#ask-show")?.click(); }],
+      ["A later order relaxes the school rule. StageWise shows that too, with its source.", async () => {
+        state.dir = 1; window.scrollTo({ top: 0, behavior: "smooth" }); await goTo("priya", dates[2]); }],
+      ["That's StageWise: the model reads, code decides, evidence earns trust.", async () => {}],
+    ];
+    try {
+      for (let i = 0; i < steps.length; i++) {
+        if (!alive()) return;
+        demoCaption(i + 1, steps.length, steps[i][0]);
+        await steps[i][1]();
+        await pause(i === steps.length - 1 ? 3000 : 4200);
+      }
+    } catch { /* stopped */ }
+    stopDemo();
+  }
+
+  function stopDemo() {
+    demo.running = false;
+    demo.token++;
+    speaker.stop();
+    $("#demo-bar").hidden = true;
+  }
+
+  // ---------------- what changed ----------------
+  async function loadChanges(b) {
+    const box = $("#changes");
+    state.changes = null;
+    try {
+      const q = new URLSearchParams({ family: state.family, to: b.target_date });
+      state.changes = await get(`/changes?${q}`);
+      if (!state.changes) throw new Error("No comparison available for this day.");
+    } catch (e) {
+      box.innerHTML = `<h2 class="changes-title">What changed</h2><p class="muted">Couldn't compare with the previous day: ${esc(e.message)}</p>`;
+      return;
+    }
+    box.innerHTML = changesPanel(state.changes);
+    $$(".disc", box).forEach((btn) => (btn.onclick = () => toggle(btn, document.getElementById(btn.getAttribute("aria-controls")))));
+  }
+
+  const KIND = { new: "New", eased: "Eased", modified: "Changed" };
+  function changesPanel(c) {
+    const head = `<h2 class="changes-title">What changed since ${esc(c.before.label)}</h2>`;
+    if (!c.changed.length) {
+      return `${head}<p class="muted">${c.orders_between.length
+        ? "Orders were issued in between, but none of them changes anything for this family."
+        : "No CAQM order was issued in between, so nothing changed for this family."}</p>`;
+    }
+    return `${head}
+      <ul class="change-list">${c.changed.map((x, i) => {
+        const why = x.caused_by[0];
+        return `<li class="change">
+          <div class="change-row">
+            <span class="change-kind ${esc(x.kind)}">${KIND[x.kind] || "Changed"}</span>
+            <span class="name">${esc(x.who)}</span>
+            <span class="tag ${esc(x.before.level)} from">${esc(x.before.tag || "nothing")}</span>
+            <svg class="arrow" aria-hidden="true"><use href="#i-right"/></svg>
+            <span class="tag ${esc(x.after.level)}">${levelIcon(x.after.level)}${esc(x.after.tag)}</span>
+          </div>
+          <p class="detail">${esc(x.after.headline)}</p>
+          <div class="disclosures">
+            <button type="button" class="disc source" aria-expanded="false" aria-controls="chg-${i}">${icon("i-right", "chev")}Why: see the order${x.rule_citations.length ? " and the rule" : ""}</button>
+          </div>
+          <div class="panel" id="chg-${i}" inert><div class="panel-inner">
+            ${why ? slip(why) : ""}${x.rule_citations.slice(0, 1).map(slip).join("")}
+          </div></div>
+        </li>`;
+      }).join("")}</ul>
+      ${c.unchanged.length ? `<p class="muted small-note">No change for ${esc(c.unchanged.map((u) => u.who).join(", "))}.</p>` : ""}`;
+  }
+
+  // ---------------- trust loop ----------------
+  const STEP_ICON = { ok: "i-clear", warn: "i-act", sim: "i-watch" };
+  const STEP_TEXT = { ok: "OK", warn: "Check", sim: "Simulated" };
+  function trustStrip(t) {
+    const sel = state.trustStep || "verify";
+    const cur = t.steps.find((s) => s.key === sel) || t.steps[0];
+    return `<section class="trust" aria-labelledby="trust-h" style="--i:0">
+      <div class="trust-head">
+        <h2 id="trust-h">Trust Loop</h2>
+        <span class="mode ${t.mode === "bedrock" ? "live" : "sim"}">${t.mode === "bedrock" ? "Read by Amazon Bedrock" : "Simulated extraction"}</span>
+      </div>
+      <ol class="loop" role="tablist" aria-label="How this answer was checked">${t.steps.map((s, n) => `
+        <li><button type="button" role="tab" class="step ${esc(s.status)}" data-step="${esc(s.key)}" aria-selected="${s.key === cur.key}" style="--n:${n}">
+          ${icon(STEP_ICON[s.status] || "i-clear")}<span class="step-label">${esc(s.label)}</span><span class="sr">, ${STEP_TEXT[s.status] || ""}</span>
+        </button></li>`).join("")}
+      </ol>
+      <div class="step-detail" role="tabpanel">
+        <p><b>${esc(cur.label)}.</b> ${esc(cur.summary)}</p>
+        ${cur.details.length ? `<ul>${cur.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
+      </div>
+      ${t.warnings.length ? `<ul class="warnings">${t.warnings.map((w) => `<li>${icon("i-act")}<span>${esc(w)}</span></li>`).join("")}</ul>` : ""}
+    </section>`;
+  }
+
+  function wireTrust() {
+    $$(".loop .step").forEach((btn) => (btn.onclick = () => {
+      state.trustStep = btn.dataset.step;
+      const sec = $(".trust");
+      const tmp = document.createElement("div");
+      tmp.innerHTML = trustStrip(state.briefing.trust);
+      sec.replaceWith(tmp.firstElementChild);
+      wireTrust();
+      $(`.loop .step[data-step="${state.trustStep}"]`)?.focus();
+    }));
+  }
+
+  // ---------------- voice: listen and ask ----------------
+  const Ask = window.StageWiseAsk;
+  const speaker = Ask.createSpeaker(window.speechSynthesis, window.SpeechSynthesisUtterance);
+  const listener = Ask.createListener(window.SpeechRecognition || window.webkitSpeechRecognition);
+
+  function briefingChunks(b) {
+    const chunks = [];
+    const ids = [];
+    if (b.mode === "simulated") { chunks.push("Sample data from a test document, not a real order."); ids.push(null); }
+    chunks.push(`${b.target_label}, ${b.area}. ${b.grap.stage ? `GRAP Stage ${b.grap.stage} is in force.` : "No GRAP stage is in force."}`); ids.push(null);
+    chunks.push(b.headline); ids.push(null);
+    b.sections.forEach((s) => s.items.forEach((it, i) => { chunks.push(`${it.who}. ${it.headline}`); ids.push(`item-${s.topic}-${i}`); }));
+    return { chunks, ids };
+  }
+
+  function setSpeakingRow(id) {
+    $$(".board li[data-item]").forEach((li) => li.classList.toggle("speaking", li.dataset.item === id));
+  }
+
+  function setListenButton(on) {
+    const btn = $("#listen");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", String(on));
+    btn.querySelector("span").textContent = on ? "Stop" : "Listen";
+    btn.querySelector("use").setAttribute("href", on ? "#i-stop" : "#i-speaker");
+  }
+
+  function listen() {
+    if (speaker.speaking) { speaker.stop(); return; }
+    if (!speaker.available) { toast("This browser can't read aloud. The answers are all on screen."); return; }
+    const { chunks, ids } = briefingChunks(state.briefing);
+    setListenButton(true);
+    speaker.speak(chunks, {
+      onChunk: (i) => setSpeakingRow(ids[i]),
+      onEnd: ({ interrupted }) => { setListenButton(false); setSpeakingRow(null); if (interrupted) toast("Stopped"); },
+    });
+  }
+
+  const SUGGEST = ["What should we know about tomorrow?", "What changed?", "Can I drive?", "Is school on?", "Do I work from home?", "Outdoor activities?", "Show me the source"];
+
+  function askPanel() {
+    return `<section class="ask" aria-labelledby="ask-h">
+      <h2 id="ask-h">Ask about this day</h2>
+      <form id="ask-form" class="ask-form" autocomplete="off">
+        <label class="sr" for="ask-input">Your question</label>
+        <input id="ask-input" type="text" placeholder="For example: can I drive?" maxlength="200">
+        ${listener ? `<button type="button" class="iconbtn" id="mic" aria-label="Ask by voice">${icon("i-mic")}</button>` : ""}
+        <button type="submit" class="btn">Ask</button>
+      </form>
+      <div class="chips">${SUGGEST.map((q) => `<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+      <label class="speak-toggle"><input type="checkbox" id="speak-answers" ${speaker.available ? "checked" : "disabled"}> Read answers aloud${speaker.available ? "" : " (not available in this browser)"}</label>
+      ${listener ? "" : `<p class="muted small-note">Voice questions need Chrome or Edge. Typing works everywhere.</p>`}
+      <div id="ask-out" class="ask-out" aria-live="polite"></div>
+      <p class="muted small-note">Answers repeat what code decided above. No AI writes them.</p>
+    </section>`;
+  }
+
+  function runAsk(question, heard = false) {
+    const q = String(question || "").trim();
+    if (!q) return;
+    speaker.stop();
+    const a = Ask.answer(q, state.briefing, state.changes);
+    const out = $("#ask-out");
+    out.innerHTML = `<p class="asked">${heard ? "You said" : "You asked"}: <q>${esc(q)}</q></p>
+      <p class="reply">${esc(a.text)}</p>
+      ${a.targets.length ? `<button type="button" class="btn small" id="ask-show">${icon("i-doc")}Show where this comes from</button>` : ""}`;
+    replay(out, "view-in");
+    const show = $("#ask-show");
+    if (show) show.onclick = () => showTarget(a.targets[0]);
+    if ($("#speak-answers")?.checked && speaker.available) {
+      speaker.speak([a.text], { onEnd: () => {} });
+    }
+  }
+
+  function showTarget(id) {
+    speaker.stop();
+    if (id === "changes") { $("#changes")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (id === "since") { const b = $("#since-btn"); if (b && b.getAttribute("aria-expanded") !== "true") b.click(); b?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    const el = document.getElementById(id);
+    if (!el) return;
+    const src = el.querySelector(".disc.source");
+    if (src && src.getAttribute("aria-expanded") !== "true") src.click();
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }
+
+  function wireAsk() {
+    $("#listen").onclick = listen;
+    $("#ask-form").onsubmit = (e) => { e.preventDefault(); runAsk($("#ask-input").value); };
+    $$(".chip").forEach((c) => (c.onclick = () => { $("#ask-input").value = c.dataset.q; runAsk(c.dataset.q); }));
+    const mic = $("#mic");
+    if (mic && listener) mic.onclick = () => {
+      speaker.stop();
+      mic.classList.add("live");
+      mic.setAttribute("aria-label", "Listening");
+      listener.listen({
+        onText: (t) => { $("#ask-input").value = t; runAsk(t, true); },
+        onError: (err) => toast(err === "not-allowed" ? "Microphone blocked. Allow it in the browser, or type." : "Didn't catch that. Try again or type."),
+        onEnd: () => { mic.classList.remove("live"); mic.setAttribute("aria-label", "Ask by voice"); },
+      });
+    };
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (demo.running) stopDemo();
+    else if (speaker.speaking) speaker.stop();
+  });
+
+  function canDay(b, dir) {
+    if (API) return true;
+    return !!state.sample && state.sample.dates.includes(addDays(b.target_date, dir));
   }
 
   function wireBriefing() {
@@ -346,22 +653,8 @@
     const sinceBtn = $("#since-btn");
     if (sinceBtn) sinceBtn.onclick = () => toggle(sinceBtn, $("#since-slip"));
     $$(".disc").forEach((btn) => (btn.onclick = () => toggle(btn, document.getElementById(btn.getAttribute("aria-controls")))));
-    $("#copy").onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(shareText(state.briefing));
-        toast("Summary copied", true);
-        const c = $("#copy"); c.classList.remove("done"); void c.offsetWidth; c.classList.add("done");
-      }
-      catch { toast("Couldn't copy. Select the text instead."); }
-    };
-    $("#share").onclick = async () => {
-      const text = shareText(state.briefing);
-      if (navigator.share) {
-        try { await navigator.share({ title: "StageWise", text }); } catch { /* closed */ }
-      } else {
-        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-      }
-    };
+    $("#copy").onclick = () => openShare();
+    $("#share").onclick = () => openShare();
   }
 
   function toggle(btn, panel) {
@@ -475,8 +768,11 @@
     if (!state.families.some((f) => f.id === state.family)) state.family = state.families[0]?.id;
     renderPicker();
     setView(state.view);
-    renderBriefing();
+    await renderBriefing();
     renderAccuracy();
+    $("#demo-play").onclick = () => runDemo();
+    $("#demo-stop").onclick = () => stopDemo();
+    if (params.get("demo") === "1") $("#demo-play").focus();
   }
 
   start();

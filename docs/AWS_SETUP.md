@@ -1,3 +1,5 @@
+> **Not used for our hackathon submission.** We chose a zero-spend local route (see the README's Honest status). This guide is the plan for deploying later. Running these steps creates resources in your AWS account and can cost money.
+
 # Putting StageWise on AWS
 
 The AWS parts are already written: `template.yaml` describes every resource, and `scripts/aws_setup.py` deploys and tests them. You only need an AWS account and about 30 minutes. Do this on the laptop of the person doing backend and AWS.

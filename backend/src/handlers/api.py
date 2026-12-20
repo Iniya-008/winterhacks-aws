@@ -4,12 +4,13 @@ GET /families                     the three sample profiles
 GET /briefing?family=priya[&date=YYYY-MM-DD]
 GET /state                        stage in force per area, ruleset stats, accuracy
 GET /rules                        the verified rulebook (for the "Rulebook" tab)
+GET /changes?family=priya[&to=YYYY-MM-DD][&from=YYYY-MM-DD]   what changed, with the orders that caused it
 """
 
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, timedelta
 
 from stagewise import engine, resource_json
 from stagewise.areas import AREA_LABELS, NCR_AREAS
@@ -58,6 +59,21 @@ def route(method: str, path: str, query: dict, st: Store) -> tuple[int, object]:
         except ValueError:
             return 400, {"error": "date must be YYYY-MM-DD"}
         return 200, engine.briefing(fam, ruleset, _orders(st), target)
+
+    if path == "/changes":
+        fam = FAMILIES.get(query.get("family", ""))
+        if not fam:
+            return 404, {"error": "unknown family", "families": list(FAMILIES)}
+        if not ruleset:
+            return 503, {"error": "no GRAP schedule ingested yet. Upload it to s3://<bucket>/schedule/"}
+        try:
+            to = date.fromisoformat(query["to"]) if query.get("to") else engine.default_target()
+            frm = date.fromisoformat(query["from"]) if query.get("from") else to - timedelta(days=1)
+        except ValueError:
+            return 400, {"error": "dates must be YYYY-MM-DD"}
+        if frm >= to:
+            return 400, {"error": "'from' must be before 'to'"}
+        return 200, engine.changes(fam, ruleset, _orders(st), frm, to)
 
     if path == "/rules":
         if not ruleset:

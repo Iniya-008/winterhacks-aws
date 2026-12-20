@@ -40,6 +40,8 @@ class GrapState:
     invoked_by: dict | None = None  # {order_id, issued_on, issued_time, source}
     relaxations: list[Relaxation] = field(default_factory=list)
     history: list[dict] = field(default_factory=list)
+    conflicts: list[dict] = field(default_factory=list)   # orders at the same time that disagree
+    ignored_actions: list[dict] = field(default_factory=list)  # order actions whose quote wasn't found
 
 
 def _order_time(order: dict) -> datetime:
@@ -55,27 +57,58 @@ def _order_time(order: dict) -> datetime:
 
 
 def grap_state(orders: list[dict], area: str, as_of: datetime) -> GrapState:
+    """Replay the orders in time order. Orders effective at the same moment that
+    disagree on the stage are recorded as a conflict, and the higher (more
+    cautious) stage is kept, so StageWise never relaxes on an ambiguous signal."""
     state = GrapState(area=area)
-    for order in sorted(orders, key=_order_time):
-        if _order_time(order) > as_of:
+    groups: dict[datetime, list[tuple[dict, dict]]] = {}
+    timed = []
+    for order in orders:
+        try:
+            timed.append((_order_time(order), order))
+        except (KeyError, TypeError, ValueError):  # a bad or missing date: never guess when it applies
+            state.ignored_actions.append({"order_id": order.get("order_id", "?"), "type": None, "stage": None,
+                                          "reason": f"its date '{order.get('issued_on')}' could not be read"})
+    for t, order in sorted(timed, key=lambda x: x[0]):
+        if t > as_of:
             continue
         for action in order.get("actions", []):
-            if action.get("verification", {}).get("status") not in USABLE:
-                continue
             if area not in normalise_all(action.get("areas")):
                 continue
+            if action.get("verification", {}).get("status") not in USABLE:
+                state.ignored_actions.append({"order_id": order["order_id"], "type": action.get("type"),
+                                              "stage": action.get("stage"),
+                                              "reason": "; ".join(action.get("verification", {}).get("notes", []))
+                                              or "quote not verified"})
+                continue
+            groups.setdefault(t, []).append((order, action))
+
+    for t in sorted(groups):
+        outcomes: dict[int, dict] = {}
+        for order, action in groups[t]:
             entry = {"order_id": order["order_id"], "issued_on": order["issued_on"], "issued_time": order.get("issued_time"),
-                     "type": action["type"], "stage": action["stage"], "source": action["source"]}
+                     "at": t.isoformat(), "type": action["type"], "stage": action["stage"], "source": action["source"]}
             state.history.append(entry)
-            if action["type"] == "invoke" and action["stage"] >= state.stage:
-                state.stage = action["stage"]
-                state.invoked_by = entry
-            elif action["type"] == "revoke" and action["stage"] <= state.stage:
-                state.stage = action["stage"] - 1
-                state.invoked_by = entry
-            elif action["type"] == "relax":
+            if action["type"] == "relax":
                 state.relaxations.append(Relaxation(action["stage"], [str(c) for c in action.get("clauses") or []],
                                                     action.get("scope"), action.get("replacement"), order["order_id"], action["source"]))
+                continue
+            if action["type"] == "invoke":
+                result = max(state.stage, action["stage"])
+            else:  # revoke
+                result = min(state.stage, action["stage"] - 1)
+            outcomes.setdefault(result, entry)
+        if not outcomes:
+            continue
+        if len(outcomes) > 1 and len({e["order_id"] for e in outcomes.values()}) > 1:
+            state.conflicts.append({"at": t.isoformat(), "stages": sorted(outcomes),
+                                    "orders": sorted({e["order_id"] for e in outcomes.values()})})
+        chosen = max(outcomes)
+        e = outcomes[chosen]
+        lower_invoke = chosen == state.stage and e["type"] == "invoke" and e["stage"] < chosen
+        state.stage = chosen
+        if not lower_invoke:  # a Stage II order while Stage III is in force changes nothing
+            state.invoked_by = e
     return state
 
 
@@ -180,13 +213,112 @@ def work_items(adult: dict, rules: list[dict], state: GrapState, doc_id: str) ->
     return M.item(subject, who, "watch", "STATE_DECIDES", M.work_maybe(adult, main, gov), citations, M.work_unverified(adult, main, gov))
 
 
+# ------------------------------------------------------------- trust loop ----
+def extraction_mode(ruleset: dict) -> str:
+    """'simulated' when the rules came from canned fixtures, not a real model call."""
+    mid = (ruleset.get("model_id") or "").lower()
+    return "simulated" if (not mid or mid.startswith("sample") or mid.startswith("fake")) else "bedrock"
+
+
+def trust_loop(ruleset: dict, orders: list[dict], state: "GrapState", sections: list[dict]) -> dict:
+    """SOURCE -> EXTRACT -> VERIFY -> INTERPRET -> PERSONALISE -> CONFIRM, each with a real status."""
+    rules = ruleset.get("rules", [])
+    counts = {"verified": 0, "verified_relocated": 0, "unverified": 0}
+    for r in rules:
+        counts[r.get("verification", {}).get("status", "unverified")] += 1
+    rejected = [{"rule_id": r["rule_id"], "summary": r.get("plain_summary", ""),
+                 "reason": "; ".join(r["verification"].get("notes", [])) or "quote not found"}
+                for r in rules if r.get("verification", {}).get("status") == "unverified"]
+    downgraded = [r["rule_id"] for r in rules if any("downgraded" in n for n in r.get("verification", {}).get("notes", []))]
+    items = [i for s in sections for i in s["items"]]
+    cited = sum(1 for i in items if i["citations"])
+    uncertain = sum(1 for i in items if i["verdict"] in ("STATE_DECIDES", "ADVISORY"))
+    mode = extraction_mode(ruleset)
+
+    def step(key, label, status, summary, details=None):
+        return {"key": key, "label": label, "status": status, "summary": summary, "details": details or []}
+
+    steps = [
+        step("source", "Source", "ok" if orders else "warn",
+             f"GRAP schedule ({ruleset.get('doc_id')}) and {len(orders)} CAQM order{'s' if len(orders) != 1 else ''}.",
+             [f"{o['order_id']}, dated {o.get('issued_on')}" + (f" {o['issued_time']}" if o.get('issued_time') else "") for o in orders]),
+        step("extract", "Extract", "ok" if mode == "bedrock" else "sim",
+             (f"{len(rules)} rules read by {ruleset.get('model_id')}." if mode == "bedrock"
+              else f"{len(rules)} rules from a recorded extraction (simulated, no model was called)."),),
+        step("verify", "Verify", "ok" if not rejected else "warn",
+             f"{counts['verified'] + counts['verified_relocated']} quotes found word for word; {len(rejected)} rejected and never used."
+             + (f" {len(downgraded)} 'required' claim{'s' if len(downgraded) != 1 else ''} downgraded because the text says 'may'." if downgraded else ""),
+             [f"{x['rule_id']}: {x['reason']}" for x in rejected]),
+        step("interpret", "Interpret", "ok",
+             "Plain-language wording comes from fixed templates in code, so it can't say more than the rule."),
+        step("personalise", "Personalise", "ok",
+             f"Code matched {len(items)} answers to this family's children, car and job."),
+        step("confirm", "Confirm", "ok" if cited == len([i for i in items if i['verdict'] != 'NO_CHANGE']) else "warn",
+             f"{cited} answer{'s' if cited != 1 else ''} link{'' if cited != 1 else 's'} to {'their' if cited != 1 else 'its'} source line. "
+             f"{uncertain} depend{'s' if uncertain == 1 else ''} on a decision not made yet."),
+    ]
+    warnings = []
+    for c in state.conflicts:
+        warnings.append(f"Orders {', '.join(c['orders'])} take effect at the same time but disagree "
+                        f"(Stage {' vs '.join(str(x) for x in c['stages'])}). StageWise shows the stricter stage; check the official orders.")
+    for a in state.ignored_actions:
+        warnings.append(f"An action in order {a['order_id']} was ignored because its quote wasn't verified: {a['reason']}.")
+    if mode == "simulated":
+        warnings.append("Simulated data: these rules come from a synthetic test document, not a real CAQM order.")
+    return {"mode": mode, "steps": steps, "rejected": rejected, "warnings": warnings}
+
+
+# ------------------------------------------------------------- changes ----
+def _item_key(topic: str, item: dict) -> str:
+    return f"{topic}:{item.get('who') or item['subject']}"
+
+
+def changes(family: dict, ruleset: dict, orders: list[dict], before: date, after: date) -> dict:
+    """What differs between two days for this family. Every change cites the order(s)
+    issued in between. A rule that stops applying is only ever explained by an order
+    that revokes or relaxes it; StageWise never treats a missing rule as withdrawn."""
+    a = briefing(family, ruleset, orders, before, with_trust=False)
+    b = briefing(family, ruleset, orders, after, with_trust=False)
+    t0 = datetime.combine(before, time(7, 0), tzinfo=IST)
+    t1 = datetime.combine(after, time(7, 0), tzinfo=IST)
+    cause = [h for h in b["grap"]["history"] if t0 < datetime.fromisoformat(h["at"]) <= t1]
+    cause_cites = [{**_cite_order(h), "type": h["type"], "stage": h["stage"], "issued_on": h["issued_on"],
+                    "issued_time": h.get("issued_time")} for h in cause]
+
+    old = {_item_key(s["topic"], i): (s, i) for s in a["sections"] for i in s["items"]}
+    new = {_item_key(s["topic"], i): (s, i) for s in b["sections"] for i in s["items"]}
+    changed, unchanged = [], []
+    for key, (sec, item) in new.items():
+        prev = old.get(key, (None, None))[1]
+        if prev and (prev["verdict"], prev["tag"]) == (item["verdict"], item["tag"]):
+            unchanged.append({"topic": sec["topic"], "who": item["who"], "tag": item["tag"]})
+            continue
+        kind = "new" if not prev or prev["level"] == "clear" else ("eased" if item["level"] == "clear" else "modified")
+        changed.append({
+            "topic": sec["topic"], "who": item["who"], "kind": kind,
+            "before": {"tag": prev["tag"] if prev else "", "level": prev["level"] if prev else "clear", "verdict": prev["verdict"] if prev else "NO_CHANGE"},
+            "after": {"tag": item["tag"], "level": item["level"], "verdict": item["verdict"], "headline": item["headline"]},
+            "rule_citations": item["citations"] or (prev["citations"] if prev else []),
+            "caused_by": cause_cites,
+        })
+    return {
+        "family": b["family"], "area": b["area"],
+        "before": {"date": a["target_date"], "label": a["target_label"], "stage": a["grap"]["stage"]},
+        "after": {"date": b["target_date"], "label": b["target_label"], "stage": b["grap"]["stage"]},
+        "orders_between": cause_cites,
+        "changed": changed,
+        "unchanged": unchanged,
+        "note": "A change is only shown when an order issued between these days caused it.",
+    }
+
+
 # ------------------------------------------------------------- briefing ----
 def default_target(now: datetime | None = None) -> date:
     now = (now or datetime.now(IST)).astimezone(IST)
     return (now + timedelta(days=1)).date() if now.hour >= 12 else now.date()
 
 
-def briefing(family: dict, ruleset: dict, orders: list[dict], target: date | None = None) -> dict:
+def briefing(family: dict, ruleset: dict, orders: list[dict], target: date | None = None, with_trust: bool = True) -> dict:
     """Everything the family page shows. `ruleset` is the output of extract_schedule."""
     target = target or default_target()
     as_of = datetime.combine(target, time(7, 0), tzinfo=IST)  # what's in force when school starts
@@ -206,7 +338,7 @@ def briefing(family: dict, ruleset: dict, orders: list[dict], target: date | Non
     advisories = [{"rule_id": r["rule_id"], "summary": r["plain_summary"], "citation": _cite(r, doc_id)}
                   for r in _in_force(rules, state, "public_advisory")]
 
-    return {
+    out = {
         "family": {k: family[k] for k in ("id", "name", "tagline") if k in family},
         "area": AREA_LABELS.get(area, area),
         "target_date": target.isoformat(),
@@ -225,5 +357,10 @@ def briefing(family: dict, ruleset: dict, orders: list[dict], target: date | Non
         "also_in_force": advisories,
         "ruleset": {"doc_id": doc_id, "rules_total": len(rules),
                     "rules_used": sum(1 for r in rules if r.get("verification", {}).get("status") in USABLE)},
-        "principle": "The model reads. Code decides.",
+        "principle": "The model reads. Code decides. Evidence earns trust.",
+        "mode": extraction_mode(ruleset),
     }
+    out["grap"]["conflicts"] = state.conflicts
+    if with_trust:
+        out["trust"] = trust_loop(ruleset, orders, state, sections)
+    return out

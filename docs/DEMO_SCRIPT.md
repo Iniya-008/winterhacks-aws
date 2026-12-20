@@ -1,21 +1,21 @@
-# Demo video script: 2 minutes 50 seconds
+# Demo video script: 2 minutes 50 seconds (local demo)
 
-Judges only see this. Every scene answers one of: who it's for, what it does, where AWS fits.
+**Easiest option:** press **Play the 1-minute guided demo** and record the screen while it runs, reading the voiceover below over it (the demo's captions follow the same order). Steps 1 to 8 below match its steps. Add the title (scene 1) and the architecture (scene 9) in editing.
 
-Recording tips: phone-sized browser window (400 px wide) for the app; 1080p screen recording; one voice, calm and slow; no music under speech. Use the **real** schedule and a **real** past order. Never show the sample-data banner.
+Record the app running locally: `python scripts/local_server.py --sample`, open http://localhost:8000, browser window about 1366 × 900, dark theme. Use Chrome so voice works. Keep the "Sample data" banner visible: it's honest, and the voiceover mentions it.
 
 | # | Time | On screen | Voiceover (word for word) |
 |---|---|---|---|
-| 1 | 0:00–0:15 | A phone at night. A news alert: "GRAP Stage III invoked in Delhi-NCR." Then a WhatsApp group with three contradicting forwards. | "It's nine at night in Gurugram. A new smog order has just dropped. Priya has two kids, a diesel car and an office job, and she has three questions before she sleeps." |
-| 2 | 0:15–0:25 | Three lines appear: *Is school on? Can I drive? Do I go in to work?* | "Is school on tomorrow? Can I drive? Do I go to work? The order doesn't say. It points to a schedule of dozens of actions written for government agencies." |
-| 3 | 0:25–0:35 | Title: **StageWise**. Subtitle: the one-line pitch. | "StageWise tells each family what changes tomorrow, with the exact line of the order that says so." |
-| 4 | 0:35–0:55 | The real order PDF is dragged into the S3 console under `orders/`. Cut to CloudWatch logs scrolling: "ingesting ...", "done ... invoke S3 verified". | "When an order drops, it lands in Amazon S3. A Lambda function reads it. Amazon Textract handles scanned pages, and Amazon Bedrock turns the legal text into structured rules." |
-| 5 | 0:55–1:30 | The web app. Select **Priya's family**. Slowly scroll: stage bar on III, the headline, School: Class III *Changes*, Class VII *No change*. Tap **Show the line that says so**. The paper slip opens with the highlighted quote. | "Priya picks her family. Class Three goes hybrid, and here's the exact line of the schedule that requires it: page two, clause eleven. Class Seven: no change at this stage. Every answer shows its source, word for word." |
-| 6 | 1:30–1:50 | Car: *Changes*, "Don't drive the diesel SUV." Work: *Not decided yet*. Open "What we couldn't check". | "Her BS-IV diesel car is restricted. Work from home? The schedule says the Haryana government *may* decide. So StageWise says exactly that: not decided yet. It never turns a 'may' into a 'will'." |
-| 7 | 1:50–2:15 | Rulebook tab. Show the counts. Scroll to a crossed-out rule or a "downgraded" note (use one from your real run if there is one; otherwise show the verified list). | "Here's how we keep it honest. The model reads. Code decides. Code searches the document for every quote the model returns. If a quote isn't there, the rule is thrown out and never used." |
-| 8 | 2:15–2:35 | Terminal: `python eval/run_eval.py` output. Then the README accuracy table. | "We tested it on the real GRAP schedule and `<N>` past orders, labelled by hand. It read `<x>` of `<y>` rules exactly right. We publish what we couldn't verify too." |
-| 9 | 2:35–2:50 | The architecture diagram from the README, each box lighting up in order: S3, Lambda, Textract, Bedrock, DynamoDB, API Gateway, Amplify. End on the app with Priya's answer. | "S3, Lambda, Textract, Bedrock, DynamoDB, API Gateway and Amplify, deployed with the SAM CLI. Priya gets her answer in ten seconds, and the line that proves it. That's StageWise." |
+| 1 | 0:00–0:15 | Title card: **StageWise: Tomorrow's air, explained today.** | "It's nine at night in Gurugram. A new smog order has just dropped. Priya has two kids, a diesel car and an office job, and three questions before she sleeps." |
+| 2 | 0:15–0:25 | The app. Pick **Priya's family**. Press **‹** to Friday 18 Dec: everything green. | "Here's Friday, before the order. No stage in force, nothing changes. This demo uses a synthetic test order, clearly marked as sample data." |
+| 3 | 0:25–0:50 | Press **›** to Saturday 19 Dec. The stage bar fills to III; three answers turn amber. | "Saturday: Stage Three. Class Three goes hybrid. Class Seven doesn't change. The diesel car is restricted. Work from home? The order says the Haryana government *may* decide, so StageWise says exactly that: not decided yet." |
+| 4 | 0:50–1:15 | **What changed since Friday** → open *Why: see the order and the rule*. The paper slips unroll and the highlighter sweeps. | "Every change names the order that caused it, and shows the exact words from that order and from the GRAP schedule, with page and line." |
+| 5 | 1:15–1:45 | **Trust Loop**: tap **Verify**. Point at "1 rejected" and the downgraded claim. | "Here's how we keep it honest. The model reads. Code decides. Code searched the document for every quote. One rule the model returned isn't in the document, so it's thrown out. Another said 'required' where the text says 'may', so code downgraded it." |
+| 6 | 1:45–2:05 | Press **Listen**; the rows highlight as it reads. Press **Stop** halfway. | "Priya can just listen, and stop it any time." |
+| 7 | 2:05–2:25 | Click the mic, say "Can I drive?" Then **Show where this comes from**. | "Or ask. The answer repeats what code already decided, so it can't make anything up, and one tap shows the source." |
+| 8 | 2:25–2:35 | Press **›** to Sunday 20 Dec. Aarav's answer becomes *Relaxed*, citing the relaxation order. | "And when a later order relaxes a rule, StageWise shows that too, with its source." |
+| 9 | 2:35–2:50 | The architecture diagram from the README. | "It runs locally today with zero cloud spend. The same code is laid out for AWS with a SAM template: S3, Lambda, Bedrock, DynamoDB, API Gateway and Amplify. StageWise: tomorrow's air, explained today." |
 
-Total spoken words: about 330, which fits 2:50 at a calm pace. Time each scene with a stopwatch while reading aloud before recording.
+Rehearse once with a stopwatch before recording. If the mic doesn't work in step 7, type the question instead; say "or type it" in the voiceover.
 
-Fill in `<N>`, `<x>` and `<y>` from `eval/results.json` only.
+Don't claim it's deployed to AWS or give an accuracy number. Neither is true yet.
