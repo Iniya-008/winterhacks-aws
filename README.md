@@ -197,10 +197,10 @@ docs/                             demo script, AWS setup guide, submission check
 
 | Name | Role |
 |---|---|
-| Rubini S K | `<role>` |
-| Iniya Srilekha B | `<role>` |
-| Vishanth K | `<role>` |
-| Sruthica Sathishkumar | `<role>` |
+| S K Rubini | AI extraction and verification: Bedrock prompts, JSON schemas, quote checking, evaluation |
+| Iniya Srilekha Balasubramaniam | Backend and AWS architecture: rules engine, change detection, Lambda handlers, SAM template, CI |
+| Vishanth K | Frontend and UX: web app, Trust Loop, voice briefing, consent-first sharing, themes |
+| Sruthica M S | Product, demo and docs: user story, guided demo, demo video, README and writeup |
 
 ## Inspiration
 
