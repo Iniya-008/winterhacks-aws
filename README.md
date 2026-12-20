@@ -1,4 +1,4 @@
-# StageWise
+<img width="417" height="311" alt="image" src="https://github.com/user-attachments/assets/15a5eadb-6b4b-4b6d-b49a-ea028765bfa7" /># StageWise
 
 [![CI](https://github.com/Iniya-008/winterhacks-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/Iniya-008/winterhacks-aws/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.12-3776ab)
@@ -12,7 +12,7 @@ A new smog order drops at night. StageWise tells each family what changes tomorr
 
 Built for AWS Winter Hacks 2026 (WeMakeDevs x AWS Builder Center). Theme: make winter easier for someone.
 
-> Demo video: `<link>` · Team: Rubini S K, Iniya Srilekha B, `<name>`, `<name>`
+> Demo video: `<link>` · Team: Rubini S K, Iniya Srilekha B, Vishanth K, Sruthica Sathishkumar
 
 > ### Judge this in 90 seconds
 >
@@ -199,8 +199,8 @@ docs/                             demo script, AWS setup guide, submission check
 |---|---|
 | Rubini S K | `<role>` |
 | Iniya Srilekha B | `<role>` |
-| `<name>` | `<role>` |
-| `<name>` | `<role>` |
+| Vishanth K | `<role>` |
+| Sruthica Sathishkumar | `<role>` |
 
 ## Inspiration
 
