@@ -1,4 +1,4 @@
-<img width="417" height="311" alt="image" src="https://github.com/user-attachments/assets/15a5eadb-6b4b-4b6d-b49a-ea028765bfa7" /># StageWise
+# StageWise
 
 [![CI](https://github.com/Iniya-008/winterhacks-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/Iniya-008/winterhacks-aws/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.12-3776ab)
